@@ -33,6 +33,7 @@ import me.weishu.kernelsu.ui.util.LkmSelection
 import me.weishu.kernelsu.ui.util.getAvailablePartitions
 import me.weishu.kernelsu.ui.util.getCurrentKmi
 import me.weishu.kernelsu.ui.util.getDefaultPartition
+import me.weishu.kernelsu.ui.util.getSupportedKmis
 import me.weishu.kernelsu.ui.util.getSlotSuffix
 import me.weishu.kernelsu.ui.util.isAbDevice
 import me.weishu.kernelsu.ui.util.rootAvailable
@@ -56,6 +57,7 @@ fun InstallScreen() {
     var enableAdb by rememberSaveable { mutableStateOf(false) }
 
     val currentKmi by produceState(initialValue = "") { value = getCurrentKmi() }
+    val supportedKmis by produceState(initialValue = emptyList()) { value = getSupportedKmis() }
     val partitions by produceState(initialValue = emptyList()) { value = getAvailablePartitions() }
     val defaultPartition by produceState(initialValue = "") { value = getDefaultPartition() }
     val rootAvailable by produceState(initialValue = false) { value = rootAvailable() }
@@ -129,10 +131,10 @@ fun InstallScreen() {
         show = showChooseKmiDialog.value,
         onDismissRequest = { showChooseKmiDialog.value = false },
         onSelected = { kmi ->
-            kmi?.let {
-                lkmSelection = LkmSelection.KmiString(it)
-                onInstall()
+            if (kmi != null) {
+                lkmSelection = LkmSelection.KmiString(kmi)
             }
+            onInstall()
         }
     )
 
@@ -210,7 +212,7 @@ fun InstallScreen() {
             val isKmiUnknown = currentKmi.isBlank()
             val isSelectFileMode = installMethod is InstallMethod.SelectFile
             val isAnyKernelMode = installMethod is InstallMethod.AnyKernel
-            if (!isAnyKernelMode && !isLkmSelected && (isKmiUnknown || isSelectFileMode)) {
+            if (!isAnyKernelMode && !isLkmSelected && (isKmiUnknown || isSelectFileMode) && supportedKmis.isNotEmpty()) {
                 showChooseKmiDialog.value = true
             } else {
                 onInstall()

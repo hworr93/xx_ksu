@@ -66,7 +66,11 @@ jobs:
           echo "Certificate size: $SIZE_HEX ($SIZE_DEC bytes)"
           echo "Certificate hash: $HASH"
 
+  build-lkm:
+    uses: ./.github/workflows/build-lkm.yml
+
   build-ksud:
+    needs: build-lkm
     strategy:
       matrix:
         include:
@@ -78,7 +82,7 @@ jobs:
     uses: ./.github/workflows/ksud.yml
     with:
       target: ${{ matrix.target }}
-      pack_lkm: false
+      pack_lkm: true
       pack_ksuinit: false
 
   build-manager:

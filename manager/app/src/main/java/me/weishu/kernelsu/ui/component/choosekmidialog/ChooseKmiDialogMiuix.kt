@@ -5,12 +5,14 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -53,19 +55,28 @@ fun ChooseKmiDialogMiuix(
         insideMargin = DpSize(0.dp, 24.dp),
         content = {
             Column(modifier = Modifier.heightIn(max = 500.dp)) {
-                LazyColumn(modifier = Modifier.weight(1f, fill = false)) {
-                    items(supportedKMIs) { kmi ->
-                        CheckboxPreference(
-                            title = kmi,
-                            summary = if (kmi == currentKmi) stringResource(R.string.current_device_kmi) else null,
-                            insideMargin = PaddingValues(horizontal = 30.dp, vertical = 16.dp),
-                            checkboxLocation = CheckboxLocation.End,
-                            checked = currentSelection.value == kmi,
-                            holdDownState = currentSelection.value == kmi,
-                            onCheckedChange = { _ ->
-                                currentSelection.value = kmi
-                            }
-                        )
+                if (supportedKMIs.isEmpty()) {
+                    Text(
+                        text = "No pre-built KMI modules available. The KMI will be auto-detected from the boot image, or you can upload a .ko file manually.",
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = 30.dp, vertical = 16.dp)
+                    )
+                } else {
+                    LazyColumn(modifier = Modifier.weight(1f, fill = false)) {
+                        items(supportedKMIs) { kmi ->
+                            CheckboxPreference(
+                                title = kmi,
+                                summary = if (kmi == currentKmi) stringResource(R.string.current_device_kmi) else null,
+                                insideMargin = PaddingValues(horizontal = 30.dp, vertical = 16.dp),
+                                checkboxLocation = CheckboxLocation.End,
+                                checked = currentSelection.value == kmi,
+                                holdDownState = currentSelection.value == kmi,
+                                onCheckedChange = { _ ->
+                                    currentSelection.value = kmi
+                                }
+                            )
+                        }
                     }
                 }
                 Spacer(Modifier.height(12.dp))
@@ -83,9 +94,9 @@ fun ChooseKmiDialogMiuix(
                     )
                     Spacer(modifier = Modifier.width(20.dp))
                     TextButton(
-                        enabled = supportedKMIs.contains(currentSelection.value),
+                        enabled = supportedKMIs.isEmpty() || supportedKMIs.contains(currentSelection.value),
                         onClick = {
-                            onSelected(currentSelection.value)
+                            onSelected(if (supportedKMIs.contains(currentSelection.value)) currentSelection.value else null)
                             onDismissRequest()
                         },
                         text = stringResource(R.string.confirm),

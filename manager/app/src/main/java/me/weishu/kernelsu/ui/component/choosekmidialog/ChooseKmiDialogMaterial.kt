@@ -46,10 +46,10 @@ fun ChooseKmiDialogMaterial(
         confirmButton = {
             TextButton(
                 onClick = {
-                    onSelected(selectedKmi.value)
+                    onSelected(if (supportedKMIs.contains(selectedKmi.value)) selectedKmi.value else null)
                     onDismissRequest()
                 },
-                enabled = supportedKMIs.contains(selectedKmi.value)
+                enabled = supportedKMIs.isEmpty() || supportedKMIs.contains(selectedKmi.value)
             ) {
                 Text(stringResource(id = R.string.confirm))
             }
@@ -72,18 +72,24 @@ fun ChooseKmiDialogMaterial(
             )
         },
         text = {
-            SegmentedColumn(
-                content = supportedKMIs.map { kmi ->
-                    {
-                        SegmentedRadioItem(
-                            title = kmi,
-                            summary = if (kmi == currentKmi) stringResource(R.string.current_device_kmi) else null,
-                            selected = selectedKmi.value == kmi,
-                            onClick = { selectedKmi.value = kmi }
-                        )
+            if (supportedKMIs.isEmpty()) {
+                Text(
+                    text = "No pre-built KMI modules available. The KMI will be auto-detected from the boot image, or you can upload a .ko file manually."
+                )
+            } else {
+                SegmentedColumn(
+                    content = supportedKMIs.map { kmi ->
+                        {
+                            SegmentedRadioItem(
+                                title = kmi,
+                                summary = if (kmi == currentKmi) stringResource(R.string.current_device_kmi) else null,
+                                selected = selectedKmi.value == kmi,
+                                onClick = { selectedKmi.value = kmi }
+                            )
+                        }
                     }
-                }
-            )
+                )
+            }
         }
     )
 }
